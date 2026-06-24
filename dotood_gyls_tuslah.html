@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Төрийн Банк • Гялс Туслах</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --purple:#5B2D8E;--purple-dark:#3D1A6E;--purple-light:#7B4DB5;
+    --gold:#C9A227;--gold-light:#F0D060;
+    --bg:#F5F3FA;--white:#fff;--gray:#6B7280;--gray-light:#E5E7EB;
+    --text:#1A1A2E;--success:#16A34A;
+  }
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  .header{background:linear-gradient(135deg,var(--purple-dark) 0%,var(--purple) 60%,var(--purple-light) 100%);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 2px 12px rgba(91,45,142,.4)}
+  .logo-wrap{width:40px;height:40px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .header-text h1{font-size:15px;font-weight:700}
+  .header-text p{font-size:11px;opacity:.8;margin-top:1px}
+  .co2-badge{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 12px;text-align:center}
+  .co2-num{font-size:18px;font-weight:700;color:var(--gold-light);line-height:1}
+  .co2-label{font-size:9px;opacity:.85;margin-top:1px;letter-spacing:.5px}
+  .status-dot{width:8px;height:8px;background:#4ADE80;border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .stats-bar{background:#fff;border-bottom:1px solid var(--gray-light);padding:6px 16px;display:flex;gap:16px;overflow-x:auto;flex-shrink:0;align-items:center}
+  .stat{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .stat-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .stat-text{font-size:11px;color:var(--gray)}
+  .stat-num{font-size:12px;font-weight:600;color:var(--text)}
+  .faq-bar{padding:8px 12px;background:#fff;border-bottom:1px solid var(--gray-light);flex-shrink:0}
+  .faq-label{font-size:10px;color:var(--gray);margin-bottom:5px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+  .faq-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .faq-chip{background:var(--bg);border:1px solid #D1C4E9;border-radius:14px;padding:4px 10px;font-size:11px;color:var(--purple);cursor:pointer;transition:.15s;white-space:nowrap;font-weight:500}
+  .faq-chip:hover{background:#EDE7F6;border-color:var(--purple)}
+  .messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .msg{display:flex;gap:8px;max-width:90%;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .avatar.bot{background:linear-gradient(135deg,var(--purple),var(--purple-light))}
+  .avatar.user{background:var(--gold)}
+  .bubble{padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.6}
+  .bubble.bot{background:#fff;border:1px solid var(--gray-light);border-radius:4px 14px 14px 14px;color:var(--text)}
+  .bubble.user{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;border-radius:14px 4px 14px 14px}
+  .bubble strong{font-weight:600;color:var(--purple-dark)}
+  .bubble.user strong{color:var(--gold-light)}
+  .bubble ul{padding-left:16px;margin:4px 0}
+  .bubble li{margin:2px 0}
+  .source-tag{display:inline-block;background:#EDE7F6;color:var(--purple);font-size:10px;border-radius:4px;padding:1px 6px;margin-top:6px;margin-right:3px;font-weight:500}
+  .typing{display:flex;gap:4px;padding:10px 13px;background:#fff;border:1px solid var(--gray-light);border-radius:4px 14px 14px 14px;width:fit-content}
+  .typing span{width:6px;height:6px;background:var(--purple-light);border-radius:50%;animation:bounce .9s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+  .input-area{padding:10px 12px;background:#fff;border-top:1px solid var(--gray-light);display:flex;gap:8px;flex-shrink:0}
+  .input-box{flex:1;border:1.5px solid var(--gray-light);border-radius:22px;padding:9px 16px;font-size:13px;font-family:inherit;outline:none;resize:none;transition:.15s;max-height:100px;overflow-y:auto}
+  .input-box:focus{border-color:var(--purple-light);box-shadow:0 0 0 3px rgba(91,45,142,.1)}
+  .send-btn{width:38px;height:38px;background:linear-gradient(135deg,var(--purple),var(--purple-light));border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;transition:.15s}
+  .send-btn:hover{transform:scale(1.08)}
+  .send-btn:disabled{opacity:.5;transform:none}
+  .eco-bar{display:flex;align-items:center;gap:8px;padding:5px 12px;background:linear-gradient(90deg,#ECFDF5,#D1FAE5);border-top:1px solid #A7F3D0;font-size:11px;color:var(--success);flex-shrink:0}
+  .eco-bar strong{font-weight:600}
+  .free-badge{background:#D1FAE5;color:var(--success);font-size:10px;border-radius:10px;padding:2px 8px;font-weight:600;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><img src="data:image/webp;base64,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" style="width:38px;height:38px;object-fit:contain;border-radius:50%;background:#fff;padding:2px;" alt="Төрийн Банк лого"></div>
+  <div class="header-text">
+    <h1>Төрийн Банк • Гялс Туслах <span class="free-badge"></span></h1>
+    <p>Дотоод журам, зааврын чатбот — Hackathon Demo 2026</p>
+  </div>
+  <div class="co2-badge">
+    <div class="co2-num" id="co2val">0g</div>
+    <div class="co2-label">🌱 CO₂ хэмнэлт</div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-icon" style="background:#EDE7F6">📄</div><div><div class="stat-num">3</div><div class="stat-text">Журам</div></div></div>
+  <div class="stat"><div class="stat-icon" style="background:#E0F2FE">💬</div><div><div class="stat-num" id="qcount">0</div><div class="stat-text">Асуулт</div></div></div>
+  <div class="stat"><div class="stat-icon" style="background:#ECFDF5">🌿</div><div><div class="stat-num" id="pagesaved">0</div><div class="stat-text">Хадгалсан хуудас</div></div></div>
+  <div class="stat"><div class="stat-icon" style="background:#FEF3C7">⏱</div><div><div class="stat-num" id="timesaved">0 мин</div><div class="stat-text">Хэмнэсэн цаг</div></div></div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:5px"><div class="status-dot"></div><span style="font-size:11px;color:var(--success);font-weight:500">Идэвхтэй</span></div>
+</div>
+
+<div class="faq-bar">
+  <div class="faq-label">Түгээмэл асуултууд</div>
+  <div class="faq-chips" id="faqchips"></div>
+</div>
+
+<div class="messages" id="msgs"></div>
+
+<div class="eco-bar">🌍 <strong>Тогтвортой хөгжил:</strong> 1 асуулт = 5 хуудас хэвлэх зардал хэмнэнэ = 45г CO₂ хэмнэлт. Жилд 1000 асуулт = 45кг CO₂ буурна!</div>
+
+<div class="input-area">
+  <textarea class="input-box" id="inp" placeholder="Журамтай холбоотой асуулт бичнэ үү..." rows="1"></textarea>
+  <button class="send-btn" id="sendbtn" onclick="sendMsg()">➤</button>
+</div>
+
+<script>
+const FAQS = [
+  {q:"Зээл авах шаардлагууд юу вэ?", k:"zeel_shaard"},
+  {q:"Амралтын хоног хэд вэ?", k:"amralt"},
+  {q:"Төслийн менежерийн үүрэг", k:"manager"},
+  {q:"Зээлийн барьцааны зүйлд юу хамрагдах вэ?", k:"bartsa"},
+  {q:"Хамтран зээлдэгч гэж юу вэ?", k:"hamtran"},
+  {q:"Цалингийн зээлийн нөхцөл", k:"tsaling_zeel"},
+  {q:"Ажлын гүйцэтгэл хэрхэн үнэлэгдэх вэ?", k:"guitsetgel"},
+  {q:"Ногоон зээл гэж юу вэ?", k:"nogoon"},
+  {q:"Agile аргачлал гэж юу вэ?", k:"agile"},
+  {q:"Зээлийн хүү хэрхэн тооцогдох вэ?", k:"huu"},
+  {q:"Сахилгын шийтгэл ямар байдаг вэ?", k:"sahilga"},
+  {q:"Бичил бизнесийн зээл авах боломжтой юу?", k:"bichil"},
+];
+
+// Knowledge base - бүх хариулт шууд энд
+const KB = {
+  zeel_shaard: {
+    ans: `**Зээл авахын тулд дараах шаардлагыг хангах ёстой** (ЗҮАЖ 2025):
+
+**Ерөнхий шаардлага:**
+• Банкны тогтоосон шаардлагыг хангасан байх
+• Орлогын нотолгоо бүрдүүлэх (цалингийн хуудас, татварын лавлагаа)
+• Барьцааны хөрөнгө бэлтгэх (зарим бүтээгдэхүүнд шаарддаггүй)
+• Зээлийн өргөдөл болон судалгааны багц материал бүрдүүлэх
+
+**Цахим зээлийн нэмэлт шаардлага** (ЗБЖ 2025):
+• Гялсбанк үйлчилгээнд бүртгэгдсэн байх
+• Цахим үйлчилгээний гэрээ байгуулсан байх
+• Банкны бүртгэлтэй имэйл хаягтай байх
+• Иргэний тоон гарын үсэгтэй байх
+• Тухайн төрлийн зээлийн үлдэгдэлгүй байх`,
+    src: ["ЗҮАЖ 2025", "ЗБЖ 2025"]
+  },
+  amralt: {
+    ans: `**Ажилтны амралтын хоног** (ЗУАЖ 2025):
+
+• **Үндсэн амралт:** Жилд **15 ажлын өдөр**
+• Ажлын жил нэмэгдэх тусам амралтын хоног нэмэгдэнэ
+• **Ажлын цаг:** Даваа–Баасан, 09:00–18:00
+
+**Нэмэлт амралтын тухай:**
+• Гэр бүлийн ойр дотны хүн нас барсан — тусгай амралт
+• Эхнэр/нөхөр төрсний дараа — тусгай амралт
+
+Дэлгэрэнгүй мэдэхийг хүсвэл Хүний нөөцийн газарт хандана уу.`,
+    src: ["ЗУАЖ 2025"]
+  },
+  manager: {
+    ans: `**Төслийн менежерийн үндсэн үүрэг** (Төслийн журам 2025, Зүйл 2.4):
+
+• Төслийн баг байгуулах, өөрчлөх
+• Удирдлагын ерөнхий болон дэд төлөвлөгөө боловсруулах
+• Өдөр тутмын хяналт тавих
+• **7 хоног бүр** Спонсор болон ТУН-д тайлагнах
+• Өөрчлөлтийн хүсэлтийг ТУН-д хүргүүлэх
+• Оролцогч талуудтай хэлцэл, уулзалтад оролцох
+• Багийн гишүүдийн ажлыг хуваарилах, ачааллын тэнцвэр хадгалах
+• Гишүүдийн гүйцэтгэлийг үнэлэх
+
+**Хариуцлага:** Төслийн гүйцэтгэлийн цаг хугацаа, чанарт бүрэн хариуцлага хүлээнэ.`,
+    src: ["Төслийн журам 2025"]
+  },
+  bartsa: {
+    ans: `**Зээлийн барьцааны зүйлд дараах хөрөнгө хамрагдана** (ЗҮАЖ 2025):
+
+**Үл хөдлөх хөрөнгө:**
+• Орон сууц, амины сууц, хашаа байшин
+• Ажлын байр, үйлчилгээний зориулалттай барилга
+• Газар
+
+**Хөдлөх хөрөнгө:**
+• Тоног төхөөрөмж, машин техник, тээврийн хэрэгсэл
+• Үйлдвэрлэлийн түүхий эд, бараа материал
+
+**Бусад:**
+• Мөнгөн хөрөнгө (хадгаламж, харилцах данс)
+• Үнэт цаас (засгийн газрын бонд, хувьцаа)
+• Алт (гулдмайн хэлбэрт оруулсан, сорилтын дүнгээр тогтоосон)
+• Эд хөрөнгийн эрх (патент, зохиогчийн эрх г.м.)
+
+⚠️ Хуулиар хориглосон хөрөнгийг барьцаалах боломжгүй.`,
+    src: ["ЗҮАЖ 2025"]
+  },
+  hamtran: {
+    ans: `**Хамтран зээлдэгч** (ЗҮАЖ 2025):
+
+Үндсэн зээлдэгчийн **нэгэн адил** зээлийн гэрээний дагуу:
+• Эрх эдэлж
+• Үүрэг хүлээсэн
+
+Өөрөөр хэлбэл, зээлийн гэрээний бүрэн хариуцлагыг үндсэн зээлдэгчтэй хамт хүлээнэ.
+
+**Батлан даагчаас ялгах:**
+• Батлан даагч нь зөвхөн зээлдэгч гүйцэтгэж чадаагүй тохиолдолд үүрэг хүлээнэ
+• Хамтран зээлдэгч нь эхнээсээ тэгш хариуцлага хүлээнэ`,
+    src: ["ЗҮАЖ 2025"]
+  },
+  tsaling_zeel: {
+    ans: `**Цалингийн зээл** (ЗБЖ 2025):
+
+**Онцлог:**
+• Цалингийн орлогод үндэслэн олгодог хэрэглээний зээл
+• Гялсбанк аппаар цахимаар авах боломжтой
+
+**Цахим зээлээр авахад шаардлагатай:**
+• Гялсбанк бүртгэл
+• Цахим үйлчилгээний гэрээ
+• Иргэний тоон гарын үсэг
+• Тус зээлийн үлдэгдэлгүй байх
+
+**Зээлийн хэмжээ нь:**
+• Өр/орлогын харьцаанаас хамаарна
+• Сарын цэвэр орлогод тохирсон байна
+
+Дэлгэрэнгүй нөхцөл, хүүний талаар салбарт холбогдоно уу.`,
+    src: ["ЗБЖ 2025"]
+  },
+  guitsetgel: {
+    ans: `**Ажлын гүйцэтгэлийн үнэлгээ** (Төслийн журам 2025, ЗУАЖ 2025):
+
+**Төслийн хүрээнд (ТУН-ийн чанарын үнэлгээ):**
+• Улирал бүр үнэлэгдэнэ
+• Шалгуур: Материал бүрдүүлэлт ≥80%, Гүйцэтгэлийн үе шат ≥90%
+• Нийт чанарын гүйцэтгэл ≥85% → **нэмэлт урамшуулал** авах эрхтэй
+• Менежер болон ТУН хоёул үнэлдэг, нийлбэрийг нь авна
+
+**Урамшуулалд хамрагдах нөхцөл:**
+• Төслийн нийт хугацааны **50%+** ажилласан байх
+• ТУН-ийн нийлбэр үнэлгээ **60%+** байх
+
+**Жилийн үнэлгээ (ЗУАЖ):**
+• Жил бүр улирал тус бүрд
+• Байгууллагын жилийн гүйцэтгэлтэй уялдан цалингийн нэмэгдэл тодорхойлогдоно`,
+    src: ["Төслийн журам 2025", "ЗУАЖ 2025"]
+  },
+  nogoon: {
+    ans: `**Ногоон зээл — Ахуйн хэрэглээний ногоон зээл** (ЗБЖ 2025):
+
+Тогтвортой хөгжлийн зорилгыг дэмжсэн тусгай зээлийн бүтээгдэхүүн.
+
+**Зориулалт:**
+• Эрчим хүч хэмнэх тоног төхөөрөмж худалдан авах
+• Нарны эрчим хүчний систем суурилуулах
+• Байгаль орчинд ээлтэй бүтээгдэхүүн, үйлчилгээ авах
+
+**Давуу тал:**
+• Ахуйн хэрэглээний ердийн зээлтэй харьцуулахад таатай нөхцөл
+• Тогтвортой хөгжлийн зорилгыг дэмжиж байгаа тул хөнгөлөлттэй хүүтэй байж болно
+
+Дэлгэрэнгүй нөхцөл, хүүний талаар салбарт холбогдоно уу. 🌱`,
+    src: ["ЗБЖ 2025"]
+  },
+  agile: {
+    ans: `**Ажайл (Agile) аргачлал** (Төслийн журам 2025, Зүйл 5.4–5.5):
+
+**Үндсэн зарчим:**
+• Захиалагчийн сэтгэл ханамжийг нэн тэргүүнд тавих
+• Өөрчлөлтөд уян хатан хандах
+• Тасралтгүй сайжруулах замаар үнэ цэнэ нэмэгдүүлэх
+
+**Гол нэр томьёо:**
+• **Product Owner** — Төслийн менежер (удирдагч)
+• **Scrum Master** — Ажайл аргачлалыг мөрдүүлэх хариуцсан гишүүн
+• **Product Backlog** — Бүх ажлын жагсаалт, ач холбогдлоор эрэмбэлсэн
+• **Sprint Backlog** — Нэг удаад гүйцэтгэх ажлын багц **(≤4 долоо хоног)**
+
+**Үйл явц:**
+1. Product Backlog-оос ажил сонгоно
+2. Sprint Backlog төлөвлөнө
+3. Гүйцэтгэнэ, Scrum Master хянана
+4. Захиалагчид үр дүн танилцуулна
+5. Дараагийн Sprint эхэлнэ`,
+    src: ["Төслийн журам 2025"]
+  },
+  huu: {
+    ans: `**Зээлийн хүүний тооцоолол** (ЗҮАЖ 2025):
+
+**Үндсэн хүү:**
+• Зээлийг ашигласан хугацаанд гэрээнд заасан хувиар тооцогдоно
+• Хэлбэр: Жилийн хувь / 12 × зээлийн үлдэгдэл = Сарын хүү
+
+**Нэмэгдүүлсэн хүү:**
+• Хугацаандаа төлөөгүй тохиолдолд үндсэн хүүнд нэмж тооцно
+• Иргэний хуульд заасан хязгаарыг хэтрэхгүй байна
+
+**Коммитмент хүү:**
+• Ашиглаагүй зээлийн үлдэгдэлд бодогдох хүү
+• Зээлийн шугам бүтээгдэхүүнд хамаарна
+
+**Өр/Орлогын харьцаа:**
+• Сарын зээлийн төлбөр ÷ Цэвэр орлого = Харьцаа (%)
+• Банкнаас тогтоосон дээд хязгаар байна
+
+Тодорхой хүүний хэмжээг мэдэхийн тулд салбарт хандана уу.`,
+    src: ["ЗҮАЖ 2025"]
+  },
+  sahilga: {
+    ans: `**Сахилгын шийтгэл** (ЗУАЖ 2025, Зүйл 24):
+
+**Шийтгэлийн дараалал:**
+1. 📢 **Анхааруулах** — бичгээр
+2. 📋 **Зэмлэх** — тушаалаар
+3. 💰 **Цалингийн нэг сарын хэмжээний торгууль**
+4. ❌ **Ажлаас халах**
+
+**Шийтгэл ногдуулах үндэслэл:**
+• Дотоод журам зөрчсөн
+• Төслийн журам санаатай/санамсаргүй удаа дараа зөрчсөн (Зүйл 9.7)
+• ТУН-ийн зөвлөмжийг зөрчсөн
+
+**Анхааруулах эрх бүхий этгээд:**
+• Төслийн менежер — зөрчлийн актаар анхааруулах, эсвэл сахилгын шийтгэлийн саналын хуудсаар санал гаргах эрхтэй`,
+    src: ["ЗУАЖ 2025", "Төслийн журам 2025"]
+  },
+  bichil: {
+    ans: `**Бичил бизнесийн зээл** (ЗБЖ 2025, Зүйл 2.3):
+
+**Хэн авч болох вэ:**
+• Жижиг хэмжээний худалдаа, үйлдвэрлэл, үйлчилгээ эрхэлдэг иргэд
+
+**Онцлог давуу тал:**
+• **Үл хөдлөх хөрөнгийн барьцаа шаарддаггүй!** ← Бусад бүтээгдэхүүнээс ялгарах гол онцлог
+• Гялсбанк аппаар цахимаар **Шуурхай бизнесийн зээлийн эрх** ашиглаж болно
+
+**Шуурхай бизнесийн зээлийн эрхийн онцлог:**
+• Батлагдсан эрхийн хэмжээнд зээлийг ашиглаж болно
+• Төлөгдсөн дүнгээр эрх эргэн сэргэдэг (revolving)
+• Гялсбанкаар цахимаар удирдах боломжтой
+
+Дэлгэрэнгүй нөхцөл, зээлийн хэмжээг мэдэхийн тулд ойрын салбарт хандана уу.`,
+    src: ["ЗБЖ 2025"]
+  },
+  default: {
+    ans: `Уучлаарай, таны асуулттай холбоотой тодорхой мэдээлэл журамд олдсонгүй.
+
+**Ойролцоо сэдвийг сонгоод дахин асууна уу:**
+• Зээлийн шаардлага, нөхцөл
+• Зээлийн барьцаа, хүү
+• Ажлын цаг, амралт
+• Төслийн удирдлага
+• Сахилга, шийтгэл
+
+Дэлгэрэнгүй мэдэхийг хүсвэл **холбогдох газарт шууд хандана уу**. 🏦`,
+    src: []
+  }
+};
+
+// Keyword mapping
+const KW_MAP = [
+  {keys:["зээл авах","шаардлага","зээл хүсэгч","бүрдүүлэх","авч болох уу","авах боломж"], k:"zeel_shaard"},
+  {keys:["амралт","чөлөө","ажлын цаг","хоног"], k:"amralt"},
+  {keys:["менежер","manager","төслийн менежер","үүрэг"], k:"manager"},
+  {keys:["барьцаа","барьцааны зүйл","хөрөнгө барьцаа","барьцаалах"], k:"bartsa"},
+  {keys:["хамтран зээлдэгч","хамтран","хамтарч"], k:"hamtran"},
+  {keys:["цалингийн зээл","цалин зээл"], k:"tsaling_zeel"},
+  {keys:["гүйцэтгэл","үнэлгээ","урамшуулал","дүгнэлт"], k:"guitsetgel"},
+  {keys:["ногоон зээл","ногоон","байгаль","эрчим хүч","нарны"], k:"nogoon"},
+  {keys:["agile","ажайл","sprint","backlog","scrum"], k:"agile"},
+  {keys:["хүү","зээлийн хүү","хэрхэн тооцогдох","нэмэгдүүлсэн хүү"], k:"huu"},
+  {keys:["сахилга","шийтгэл","анхааруулах","зэмлэх","халах","торгууль"], k:"sahilga"},
+  {keys:["бичил","бичил бизнес","жижиг бизнес"], k:"bichil"},
+];
+
+function findAnswer(q) {
+  const lower = q.toLowerCase();
+  for (const rule of KW_MAP) {
+    for (const kw of rule.keys) {
+      if (lower.includes(kw)) return KB[rule.k];
+    }
+  }
+  return KB.default;
+}
+
+let qcount=0, co2total=0, pagesaved=0, timesaved=0;
+
+function updateStats() {
+  document.getElementById('qcount').textContent = qcount;
+  document.getElementById('pagesaved').textContent = pagesaved;
+  document.getElementById('timesaved').textContent = timesaved+' мин';
+  const g = co2total;
+  document.getElementById('co2val').textContent = g>=1000?(g/1000).toFixed(2)+'kg':g+'g';
+}
+
+function addMsg(role, html, sources) {
+  const msgs = document.getElementById('msgs');
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = `avatar ${role}`;
+  av.textContent = role==='bot'?'🤖':'👤';
+  const bub = document.createElement('div');
+  bub.className = `bubble ${role}`;
+  bub.innerHTML = html;
+  if (sources && sources.length) {
+    const st = document.createElement('div');
+    st.style.marginTop='6px';
+    sources.forEach(s=>{
+      const t=document.createElement('span');
+      t.className='source-tag';
+      t.textContent=s;
+      st.appendChild(t);
+    });
+    bub.appendChild(st);
+  }
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  msgs.appendChild(wrap);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function formatAnswer(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n•/g,'<br>•')
+    .replace(/\n/g,'<br>');
+}
+
+function showTyping() {
+  const msgs=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='msg bot';d.id='typ';
+  const av=document.createElement('div');av.className='avatar bot';av.textContent='🤖';
+  const t=document.createElement('div');t.className='typing';t.innerHTML='<span></span><span></span><span></span>';
+  d.appendChild(av);d.appendChild(t);msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function removeTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+function sendMsg() {
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value='';inp.style.height='auto';
+
+  addMsg('user', text.replace(/</g,'&lt;'), []);
+  qcount++;pagesaved+=5;timesaved+=3;co2total+=45;
+  updateStats();
+
+  document.getElementById('sendbtn').disabled=true;
+  showTyping();
+
+  // Simulate thinking delay
+  setTimeout(()=>{
+    removeTyping();
+    const result=findAnswer(text);
+    addMsg('bot', formatAnswer(result.ans), result.src);
+    document.getElementById('sendbtn').disabled=false;
+  }, 600 + Math.random()*600);
+}
+
+function renderFAQs() {
+  const c=document.getElementById('faqchips');
+  FAQS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='faq-chip';b.textContent=f.q;
+    b.onclick=()=>{document.getElementById('inp').value=f.q;sendMsg();};
+    c.appendChild(b);
+  });
+}
+
+document.getElementById('inp').addEventListener('input',function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,100)+'px';
+});
+document.getElementById('inp').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+});
+
+// Init
+renderFAQs();
+addMsg('bot', formatAnswer(`**Сайн байна уу! Би Төрийн Банкны AI Туслах.** 🏦
+
+Дараах журмуудын талаар асуулт гарвал надаас асуугаарай:
+
+• 📋 **ЗҮАЖ 2025** — Зээлийн үйл ажиллагааны журам
+• 📦 **ЗБЖ 2025** — Зээлийн бүтээгдэхүүний журам
+• 🗂 **Төслийн журам** — Үйл ажиллагааг зохицуулах журам
+• 👥 **ЗУАЖ 2025** — Ажилтны нийтлэг журам
+
+Журам хэвлэх, уншихын оронд энд хайж олж болно. **Нэг асуулт = 45г CO₂ хэмнэнэ!** 🌱`), []);
+</script>
+</body>
+</html>

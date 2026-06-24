@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Төрийн Банк • Гялс Туслах</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gold:#cbad53;--gold-dark:#a08b38;--gold-light:#e4cc7a;--gold-bg:#fdf8ea;--gold-border:#e8d47a;
+    --dark:#1a1a1a;--dark2:#2d2d2d;--white:#fff;--gray:#6b7280;--gray-light:#f3f4f6;--gray-border:#e5e7eb;
+    --text:#111827;--success:#16a34a;--green-bg:#ecfdf5;--green-text:#15803d;
+    --radius:14px;--radius-sm:8px;
+  }
+  body{font-family:'Inter',sans-serif;background:#f9f7f0;color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  /* HEADER */
+  .header{background:var(--dark);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .logo-circle{width:40px;height:40px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .logo-circle svg{width:22px;height:22px;fill:var(--dark)}
+  .header-info{flex:1}
+  .header-info h1{font-size:14px;font-weight:700;letter-spacing:.3px}
+  .header-info p{font-size:11px;color:#aaa;margin-top:1px}
+  .online-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:#4ade80}
+  .dot-pulse{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* STATS */
+  .stats-row{background:#fff;border-bottom:1px solid var(--gray-border);padding:6px 14px;display:flex;gap:14px;overflow-x:auto;flex-shrink:0;align-items:center}
+  .stat-item{display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+  .stat-icon{width:26px;height:26px;border-radius:var(--radius-sm);background:var(--gold-bg);display:flex;align-items:center;justify-content:center}
+  .stat-icon svg{width:14px;height:14px;stroke:var(--gold-dark);fill:none;stroke-width:2}
+  .stat-val{font-size:13px;font-weight:600;color:var(--text)}
+  .stat-lbl{font-size:10px;color:var(--gray)}
+  .stat-divider{width:1px;height:20px;background:var(--gray-border);flex-shrink:0}
+
+  /* FAQ CHIPS */
+  .faq-wrap{padding:7px 12px;background:#fff;border-bottom:1px solid var(--gray-border);flex-shrink:0}
+  .faq-label{font-size:10px;color:var(--gray);font-weight:500;letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px}
+  .faq-chips{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--gold-dark);cursor:pointer;transition:.15s;white-space:nowrap;font-weight:500}
+  .chip:hover{background:#faefc5;border-color:var(--gold)}
+
+  /* MESSAGES */
+  .messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .msg{display:flex;gap:8px;max-width:92%;animation:fadeUp .22s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .av.bot{background:var(--gold)}
+  .av.user{background:var(--dark)}
+  .av svg{width:16px;height:16px}
+  .bubble{padding:9px 13px;border-radius:var(--radius);font-size:13px;line-height:1.65}
+  .bubble.bot{background:#fff;border:1px solid var(--gray-border);border-radius:4px 14px 14px 14px}
+  .bubble.user{background:var(--dark);color:#fff;border-radius:14px 4px 14px 14px}
+  .bubble strong{font-weight:600;color:var(--dark)}
+  .bubble.user strong{color:var(--gold-light)}
+  .bubble ul{padding-left:14px;margin:4px 0}
+  .bubble li{margin:3px 0}
+  .badge-src{display:inline-block;background:var(--gold-bg);color:var(--gold-dark);font-size:10px;border-radius:5px;padding:2px 7px;margin-top:6px;margin-right:3px;font-weight:500;border:1px solid var(--gold-border)}
+  .badge-green{display:inline-block;background:var(--green-bg);color:var(--green-text);font-size:10px;border-radius:5px;padding:2px 7px;margin-top:6px;margin-right:3px;font-weight:500;border:1px solid #bbf7d0}
+
+  /* TYPING */
+  .typing{display:flex;gap:4px;padding:10px 13px;background:#fff;border:1px solid var(--gray-border);border-radius:4px 14px 14px 14px;width:fit-content}
+  .typing span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:bounce .9s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+  /* PRODUCT CARD */
+  .prod-card{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--radius-sm);padding:10px 13px;margin-top:8px;cursor:pointer;transition:.15s}
+  .prod-card:hover{background:#faefc5;border-color:var(--gold)}
+  .prod-title{font-size:13px;font-weight:600;color:var(--dark);display:flex;align-items:center;gap:6px}
+  .prod-desc{font-size:11px;color:var(--gray);margin-top:3px}
+  .green-dot{width:8px;height:8px;background:#16a34a;border-radius:50%;flex-shrink:0}
+
+  /* ECO BAR */
+  .eco-bar{background:linear-gradient(90deg,var(--green-bg),#d1fae5);border-top:1px solid #a7f3d0;padding:5px 14px;font-size:11px;color:var(--green-text);flex-shrink:0;display:flex;align-items:center;gap:7px}
+
+  /* INPUT */
+  .input-area{padding:10px 12px;background:#fff;border-top:1px solid var(--gray-border);display:flex;gap:8px;flex-shrink:0}
+  .inp{flex:1;border:1.5px solid var(--gray-border);border-radius:22px;padding:9px 16px;font-size:13px;font-family:inherit;outline:none;resize:none;max-height:100px;overflow-y:auto;transition:.15s;background:#fff}
+  .inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(203,173,83,.15)}
+  .send-btn{width:38px;height:38px;background:var(--gold);border:none;border-radius:50%;color:var(--dark);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+  .send-btn:hover{background:var(--gold-dark);color:#fff}
+  .send-btn:disabled{opacity:.45;cursor:not-allowed}
+  .send-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-circle">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M8 10v11M12 10v11M16 10v11M20 10v11"/></svg>
+  </div>
+  <div class="header-info">
+    <h1>Төрийн Банк • Гялс Туслах</h1>
+    <p>ЗҮАЖ 2025 журам дээр суурилсан — Харилцагчийн тусламж</p>
+  </div>
+  <div class="online-badge">
+    <div class="dot-pulse"></div>
+    <span>Идэвхтэй</span>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-item">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    </div>
+    <div><div class="stat-val" id="qcount">0</div><div class="stat-lbl">Асуулт</div></div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+    </div>
+    <div><div class="stat-val" id="pcount">0</div><div class="stat-lbl">Хадгалсан хуудас</div></div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <div><div class="stat-val" id="tcount">0 мин</div><div class="stat-lbl">Хэмнэсэн цаг</div></div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon" style="background:var(--green-bg)">
+      <svg viewBox="0 0 24 24" style="stroke:#16a34a"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <div><div class="stat-val" style="color:var(--green-text)" id="co2">0г</div><div class="stat-lbl">CO₂ хэмнэлт</div></div>
+  </div>
+</div>
+
+<div class="faq-wrap">
+  <div class="faq-label">Түгээмэл асуултууд</div>
+  <div class="faq-chips" id="chips"></div>
+</div>
+
+<div class="messages" id="msgs"></div>
+
+<div class="eco-bar">
+  🌱 <strong>Тогтвортой хөгжил:</strong> 1 асуулт = 5 хуудас хэвлэх зардал хэмнэнэ = 45г CO₂ хэмнэнэ. Жилд 1000 асуулт = 45кг CO₂ буурна!
+</div>
+
+<div class="input-area">
+  <textarea class="inp" id="inp" placeholder="Зээлийн талаар асуулт бичнэ үү..." rows="1"></textarea>
+  <button class="send-btn" id="sendbtn" onclick="sendMsg()">
+    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+  </button>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+const FAQS = [
+  "Зээл авах шаардлагууд юу вэ?",
+  "Ногоон зээл гэж юу вэ?",
+  "Барьцааны зүйлд юу хамрагдах вэ?",
+  "Хамтран зээлдэгч гэж юу вэ?",
+  "Зээлийн хүү хэрхэн тооцогдох вэ?",
+  "Цалингийн зээлийн нөхцөл",
+  "Бизнесийн зээл авах боломж",
+  "Зээл олгохыг хориглох нөхцөлүүд",
+  "Батлан даагч гэж юу вэ?",
+  "Тогтвортой хөгжлийн бүтээгдэхүүн"
+];
+
+const SYSTEM_PROMPT = `Чи Төрийн Банкны харилцагчдад зориулсан мэргэшсэн AI зөвлөх юм.
+
+ГҮЙЦЭТГЭХ ЖУРАМ: Төрийн Банкны Зээлийн Үйл Ажиллагааны Журам (ЗҮАЖ 2025)
+
+МЭДЛЭГИЙН САНГААС ХАРИУЛНА:
+
+**ЗЭЭЛИЙН ҮНДСЭН МЭДЛЭГ (ЗҮАЖ 2025-аас):**
+
+1. ЗЭЭЛ: Банкнаас иргэн, хуулийн этгээдэд гэрээний үндсэн дээр тодорхой хэмжээ, зориулалт, хүү, хугацаа, барьцаатайгаар олгосон мөнгөн хөрөнгө.
+
+2. ЗЭЭЛ АВАХАД ТАВИГДАХ ҮНДСЭН ШААРДЛАГА:
+- Банкны тогтоосон шаардлагыг хангасан байх
+- Орлогын нотолгоо: цалингийн хуудас, татварын лавлагаа, бизнесийн санхүүгийн тайлан
+- Барьцааны хөрөнгө бэлтгэх
+- Банкны нэгжид байнга оршин суудаг, тогтмол үйл ажиллагаа эрхэлдэг байх
+- Зээлийг эргэн төлөх чадвартай байх
+- Монгол Улсад оршин суух эрхтэй хөдөлмөр эрхэлдэг гадаадын иргэнд хэрэглээний зориулалтаар зээл олгоно
+
+3. ЗЭЭЛИЙН ХОРИГЛОЛ:
+- Байгаль орчин, эрүүл мэндэд хор хөнөөл учруулах үйл ажиллагааг санхүүжүүлэх
+- Роттердам, Стокгольмын конвенциор хориглосон үйл ажиллагаа
+- Монгол Улсын хууль тогтоомжоор хориглосон үйл ажиллагаа
+- Санхүүгийн мэдээлэлгүй шинэ бизнесийн зарим нөхцөл
+- Цэрэг дайны үйл ажиллагааг санхүүжүүлэх
+- Банкны холбогдох этгээдэд давуу байдал үүсгэх
+
+4. ЗЭЭЛИЙН БАРЬЦААНЫ ЗҮЙЛ:
+- Үл хөдлөх хөрөнгө: орон сууц, амины сууц, хашаа байшин, ажлын байр, газар
+- Хөдлөх хөрөнгө: тоног төхөөрөмж, машин, тээврийн хэрэгсэл
+- Мөнгөн хөрөнгө: хадгаламж, харилцах данс
+- Үнэт цаас: засгийн газрын бонд, хувьцаа
+- Алт: гулдмайн хэлбэрт оруулсан, 300г-аас доошгүй, сорилтоор тогтоосон
+- Эд хөрөнгийн эрх: патент, зохиогчийн эрх
+
+5. ЗЭЭЛИЙН ХҮҮ:
+- Зээлийн хүү = Үндсэн зээлийн үлдэгдэл × Жилийн хүү/365 × Ашигласан хоног
+- Нэмэгдүүлсэн хүү = Хугацаа хэтэрсэн дүн × (Жилийн хүү × 20%)/365 × Хугацаа хэтэрсэн хоног
+- Хүү тогтмол байна (АПУХ-аас хувьсах хүүтэй байхаар зөвшөөрсөн бол хувьсна)
+- Жилийн 365 хоногоор тооцогдоно
+- Зээлийн хүүний дараах дарааллаар төлөгдөнө
+
+6. ХАМТРАН ЗЭЭЛДЭГЧ: Үндсэн зээлдэгчийн нэгэн адил зээлийн гэрээний дагуу эрх эдэлж, үүрэг хүлээсэн этгээд. (Батлан даагчаас ялгаатай: батлан даагч зөвхөн зээлдэгч гүйцэтгэж чадаагүй үед үүрэг хүлээнэ)
+
+7. ЗЭЭЛИЙН ШИЙДВЭРЛЭХ ХУГАЦАА:
+- Хэрэглээний зориулалттай зээл: ажлын 3 хүртэл хоног
+- Бизнесийн зориулалттай зээл: ажлын 15 хоног
+
+8. БАЙГАЛЬ ОРЧИН, НИЙГМИЙН ЭРСДЭЛИЙН ҮНЭЛГЭЭ:
+- 50,000,001 төгрөг болон түүнээс дээш, 12 сараас дээш хугацаатай бизнесийн зээлд байгаль орчин, нийгмийн эрсдэлийн үнэлгээ хийгдэнэ
+- Тогтвортой хөгжлийн журмаар зохицуулагдана
+
+**НОГООН ЗЭЭЛ БА ТОГТВОРТОЙ ХӨГЖЛИЙН БҮТЭЭГДЭХҮҮН:**
+
+НОГООН ЗЭЭЛ гэж Монгол Улсын тогтвортой хөгжлийн зорилттой уялдуулан Байгаль орчинг хамгаалах, нийгмийн хариуцлагын хүрээнд нийтэд ашгийг хамгаалах, зохистой засаглалын бодлогыг дэмжихэд чиглэсэн зээлийн бүтээгдэхүүн юм.
+
+Тогтвортой хөгжлийг дэмжих зорилгоор дараах бүтээгдэхүүнийг санал болгодог:
+
+🌿 НОГООН ХЭРЭГЛЭЭНИЙ ЗЭЭЛ:
+- Нарны эрчим хүчний систем суурилуулах
+- Эрчим хүч хэмнэх тоног төхөөрөмж худалдан авах
+- Байгаль орчинд ээлтэй бүтээгдэхүүн, тоног төхөөрөмж
+
+🌿 НОГООН БИЗНЕСИЙН ЗЭЭЛ:
+- Байгаль орчинд ээлтэй технологи нэвтрүүлэх
+- Тогтвортой хөгжлийн ногоон таксономид нийцсэн бизнес
+- Стратегийн ач холбогдолтой харилцагчид болон найдвартай зээлдэгчид уян хатан нөхцөлөөр
+
+🌿 НОГООН МАЛЧНЫ ЗЭЭЛ:
+- Экологийн тэнцвэртэй мал аж ахуй эрхлэх
+- Тогтвортой хөдөө аж ахуйн хөгжил
+
+Ногоон зээлийн давуу тал:
+- Хөнгөлөлттэй хүүний нөхцөл (Ногоон таксономид нийцсэн бол)
+- АПУХ-аас тогтоосон зээлийн доод хүүнээс хэтрүүлэхгүйгээр уян хатан нөхцөл
+- Байгаль орчны эерэг нөлөөллийг харгалзан зээл судлах зөвшөөрөл олгоно
+
+**ЗАРЧМУУД:**
+- Банк нь "Төрийн банкны байгаль орчин, нийгэм, жендэрийн эрх тэгш байдлын бодлого"-ыг чандлан баримтална
+- Байгаль орчинд хор хөнөөл учруулах үйл ажиллагааг хэзээ ч санхүүжүүлэхгүй
+- Тогтвортой хөгжлийн зорилтыг дэмжсэн бизнесүүдэд тэргүүлэх боломж
+
+ХАРИУЛАХ ГОРИМ:
+- Монгол хэлээр хариулна
+- ЗҮАЖ 2025 журмын заалтуудад үндэслэн хариулна
+- Зүйл, заалтыг эш татаж хариулна (жишээ: ЗҮАЖ 2025, Зүйл 3.20)
+- Тогтвортой хөгжлийг дэмжих бүтээгдэхүүнийг сонирхлыг үндэслэн санал болгоно
+- Зэрэгцэж байгаа эрсдэл, хориглолтыг тодорхой мэдэгдэнэ
+- API key шаарддаггүй
+- Хэт урт хариулт өгөхгүй, товч тодорхой байна
+- Тодорхой хүүний тоо, зээлийн хэмжээний тоог мэдэхгүй бол "Холбогдох салбарт хандана уу" гэнэ`;
+
+let qcount=0, co2=0, pages=0, mins=0;
+let chatHistory = [];
+
+function updateStats() {
+  document.getElementById('qcount').textContent = qcount;
+  document.getElementById('pcount').textContent = pages;
+  document.getElementById('tcount').textContent = mins + ' мин';
+  const v = co2;
+  document.getElementById('co2').textContent = v >= 1000 ? (v/1000).toFixed(2)+'кг' : v+'г';
+}
+
+function addMsg(role, html, srcs) {
+  const box = document.getElementById('msgs');
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = `av ${role}`;
+  if (role === 'bot') {
+    av.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${'#1a1a1a'}" stroke-width="2" width="16" height="16"><path d="M12 2a2 2 0 012 2v1a2 2 0 01-2 2 2 2 0 01-2-2V4a2 2 0 012-2z"/><path d="M9 7H7a2 2 0 00-2 2v9a2 2 0 002 2h10a2 2 0 002-2V9a2 2 0 00-2-2h-2"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17s1 1 3 1 3-1 3-1"/></svg>`;
+  } else {
+    av.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#cbad53" stroke-width="2" width="16" height="16"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+  }
+  const bub = document.createElement('div');
+  bub.className = `bubble ${role}`;
+  bub.innerHTML = html;
+  if (srcs && srcs.length) {
+    srcs.forEach(s => {
+      const t = document.createElement('span');
+      t.className = s.includes('Ногоон') || s.includes('тогтвортой') ? 'badge-green' : 'badge-src';
+      t.textContent = s;
+      bub.appendChild(t);
+    });
+  }
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+}
+
+function fmt(txt) {
+  return txt
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n🌿/g, '<br><span style="color:#16a34a">🌿</span>')
+    .replace(/\n•/g, '<br>•')
+    .replace(/\n-\s/g, '<br>• ')
+    .replace(/\n(\d+\.)/g, '<br>$1')
+    .replace(/\n/g, '<br>');
+}
+
+function showTyping() {
+  const box = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className='msg bot'; d.id='typ';
+  const av = document.createElement('div'); av.className='av bot';
+  av.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" width="16" height="16"><path d="M12 2a2 2 0 012 2v1a2 2 0 01-2 2 2 2 0 01-2-2V4a2 2 0 012-2z"/><path d="M9 7H7a2 2 0 00-2 2v9a2 2 0 002 2h10a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>`;
+  const t = document.createElement('div'); t.className='typing';
+  t.innerHTML='<span></span><span></span><span></span>';
+  d.appendChild(av); d.appendChild(t);
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+async function callAPI(question) {
+  chatHistory.push({role:'user', content: question});
+  try {
+    const res = await fetch(API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const ans = data.content && data.content[0] ? data.content[0].text : 'Хариулт авахад алдаа гарлаа. Дахин оролдоно уу.';
+    chatHistory.push({role:'assistant', content: ans});
+    return ans;
+  } catch(e) {
+    return 'Интернэт холболт алдаатай байна. Дахин оролдоно уу.';
+  }
+}
+
+function getSrcs(txt) {
+  const srcs = [];
+  if (/зээл|барьцаа|хүү|хамтран|батлан|хориглол/i.test(txt)) srcs.push('ЗҮАЖ 2025');
+  if (/ногоон|тогтвортой|байгаль|нарны|эрчим хүч/i.test(txt)) srcs.push('Ногоон бодлого');
+  return srcs;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value=''; inp.style.height='auto';
+  addMsg('user', txt.replace(/</g,'&lt;'), []);
+  qcount++; pages+=5; mins+=3; co2+=45;
+  updateStats();
+  document.getElementById('sendbtn').disabled=true;
+  showTyping();
+  const ans = await callAPI(txt);
+  rmTyping();
+  const srcs = getSrcs(txt + ans);
+  addMsg('bot', fmt(ans), srcs);
+  document.getElementById('sendbtn').disabled=false;ы
+}
+
+function initChips() {
+  const c = document.getElementById('chips');
+  FAQS.forEach(q => {
+    const b = document.createElement('button');
+    b.className='chip'; b.textContent=q;
+    b.onclick=()=>{document.getElementById('inp').value=q; sendMsg();};
+    c.appendChild(b);
+  });
+}
+
+document.getElementById('inp').addEventListener('input', function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,100)+'px';
+});
+document.getElementById('inp').addEventListener('keydown', function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+});
+
+// Init
+initChips();
+addMsg('bot', fmt(`**Сайн байна уу! Би Төрийн Банкны Гялс Туслах.** 🏦
+
+Би таньд дараах сэдвээр туслах боломжтой:
+
+• 📋 **Зээлийн шаардлага, нөхцөл** — ЗҮАЖ 2025 дагуу
+• 🏠 **Барьцааны зүйл** — хөдлөх, үл хөдлөх хөрөнгө
+• 💰 **Зээлийн хүү тооцоолол** — аргачлал, дарааллал
+• 🌿 **Ногоон зээл** — тогтвортой хөгжлийн бүтээгдэхүүн
+• ⚖️ **Хориглолт, дүрэм** — зааварчилгаа
+
+Асуулт бичнэ үү эсвэл доорх түгээмэл асуултуудаас сонгоно уу.`), ['ЗҮАЖ 2025']);
+</script>
+</body>
+</html>

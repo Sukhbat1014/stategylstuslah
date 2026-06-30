@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бидэнд болзох өдөр байна уу? ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            background-color: #ffe6e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            transition: all 0.5s ease;
+            margin: 20px;
+        }
+
+        h2 {
+            color: #ff4d6d;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            line-height: 1.4;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            height: 50px;
+            position: relative;
+        }
+
+        button, input[type="datetime-local"] {
+            font-family: 'Comfortaa', sans-serif;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-yes {
+            background-color: #ff4d6d;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.05);
+            background-color: #ff758f;
+        }
+
+        .btn-no {
+            background-color: #6c757d;
+            color: white;
+            position: absolute;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        input[type="datetime-local"] {
+            width: 80%;
+            border: 2px solid #ffb3c1;
+            margin-bottom: 20px;
+            outline: none;
+            text-align: center;
+        }
+
+        /* Хоолны Grid сонголт */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .food-item {
+            background: #fff5f6;
+            border: 2px solid #ffccd5;
+            border-radius: 15px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .food-item:hover {
+            transform: translateY(-3px);
+            border-color: #ff4d6d;
+            background: #ffe6e9;
+        }
+
+        .food-item.selected {
+            background: #ff4d6d;
+            border-color: #ff4d6d;
+            color: white;
+        }
+
+        .food-emoji {
+            font-size: 2.5rem;
+        }
+
+        .food-name {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .heart-loader {
+            font-size: 5rem;
+            animation: beat 0.6s infinite alternate;
+            color: #ff4d6d;
+        }
+
+        @keyframes beat {
+            to { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Степ 1: Асуулт -->
+    <div id="step1" class="card">
+        <h2>Хэнтийгээс ирэхээрээ надтай болзох уу? 🥰</h2>
+        <div class="btn-container">
+            <button class="btn-yes" onclick="nextStep(2)">Тийм</button>
+            <button class="btn-no" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">Үгүй</button>
+        </div>
+    </div>
+
+    <!-- Степ 2: Өдөр, цаг сонгох -->
+    <div id="step2" class="card hidden">
+        <h2>Хэзээ болзох вэ? 🗓️</h2>
+        <input type="datetime-local" id="dateTimeInput">
+        <br>
+        <button class="btn-yes" onclick="checkDate()">Үргэлжлүүлэх</button>
+    </div>
+
+    <!-- Степ 3: Хоол сонгох (Дүрслэлтэй) -->
+    <div id="step3" class="card hidden">
+        <h2>Ямар хоол идмээр байна? ✨</h2>
+        
+        <div class="food-grid">
+            <div class="food-item" onclick="selectFood(this, 'Солонгос хоол 🇰🇷')">
+                <span class="food-emoji">🍗🇰🇷</span>
+                <span class="food-name">Солонгос хоол</span>
+            </div>
+            <div class="food-item" onclick="selectFood(this, 'Хятад хоол 🇨🇳')">
+                <span class="food-emoji">🥟🇨🇳</span>
+                <span class="food-name">Хятад хоол</span>
+            </div>
+            <div class="food-item" onclick="selectFood(this, 'Европ хоол 🇪🇺')">
+                <span class="food-emoji">🥩🇪🇺</span>
+                <span class="food-name">Европ хоол</span>
+            </div>
+            <div class="food-item" onclick="selectFood(this, 'Рамен 🍜')">
+                <span class="food-emoji">🍜🍥</span>
+                <span class="food-name">Рамен</span>
+            </div>
+            <div class="food-item" onclick="selectFood(this, 'Сүши 🍣')">
+                <span class="food-emoji">🍣🍱</span>
+                <span class="food-name">Сүши</span>
+            </div>
+            <div class="food-item" onclick="selectFood(this, 'Монгол хоол 🇲🇳')">
+                <span class="food-emoji">🥟🇲🇳</span>
+                <span class="food-name">Монгол хоол</span>
+            </div>
+        </div>
+
+        <button class="btn-yes" onclick="checkFood()">Хадгалах</button>
+    </div>
+
+    <!-- Степ 4: Төгсгөл -->
+    <div id="step4" class="card hidden">
+        <div class="heart-loader">❤️</div>
+        <h2>Болзоог хүлээн авсанд баярлалаа! ✨</h2>
+        <p style="color: #555; line-height: 1.6;" id="summaryText"></p>
+    </div>
+
+    <script>
+        let selectedFoodText = "";
+
+        // "Үгүй" товчлуурыг зугтаалгах логик
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - 150) - (window.innerWidth / 2 - 100);
+            const y = Math.random() * (window.innerHeight - 150) - (window.innerHeight / 2 - 50);
+            noBtn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        // Хоол сонгох функц
+        function selectFood(element, foodName) {
+            // Өмнө нь сонгогдсон байсан хоолыг цуцлах
+            const items = document.querySelectorAll('.food-item');
+            items.forEach(item => item.classList.remove('selected'));
+            
+            // Шинээр сонгосныг идэвхжүүлэх
+            element.classList.add('selected');
+            selectedFoodText = foodName;
+        }
+
+        // Хоол сонгосон эсэхийг шалгах
+        function checkFood() {
+            if (!selectedFoodText) {
+                alert('Идэх хоолоо сонгоорой хайр аа! 😋');
+            } else {
+                nextStep(4);
+            }
+        }
+
+        // Цаг сонгосон эсэхийг шалгах
+        function checkDate() {
+            const dateVal = document.getElementById('dateTimeInput').value;
+            if (!dateVal) {
+                alert('Өдөр, цагаа сонгоорой хайрт минь! 😉');
+            } else {
+                nextStep(3);
+            }
+        }
+
+        // Алхам шилжих логик
+        function nextStep(step) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.add('hidden');
+
+            document.getElementById('step' + step).classList.remove('hidden');
+
+            if (step === 4) {
+                const dateTime = new Date(document.getElementById('dateTimeInput').value);
+                const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                const formattedDate = dateTime.toLocaleDateString('mn-MN', options);
+
+                document.getElementById('summaryText').innerHTML = `
+                    <strong>Хэзээ:</strong> ${formattedDate}<br>
+                    <strong>Юу идэх:</strong> ${selectedFoodText}<br><br>
+                    Тэгээд уулзацгаая, зөндөө их хүлээж байя! 🥰
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

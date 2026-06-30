@@ -84,7 +84,6 @@
             text-align: center;
         }
 
-        /* Хоолны Grid сонголт */
         .food-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -143,7 +142,7 @@
 </head>
 <body>
 
-    <!-- Степ 1: Асуулт -->
+    <!-- Степ 1 -->
     <div id="step1" class="card">
         <h2>Хэнтийгээс ирэхээрээ надтай болзох уу? 🥰</h2>
         <div class="btn-container">
@@ -152,7 +151,7 @@
         </div>
     </div>
 
-    <!-- Степ 2: Өдөр, цаг сонгох -->
+    <!-- Степ 2 -->
     <div id="step2" class="card hidden">
         <h2>Хэзээ болзох вэ? 🗓️</h2>
         <input type="datetime-local" id="dateTimeInput">
@@ -160,10 +159,9 @@
         <button class="btn-yes" onclick="checkDate()">Үргэлжлүүлэх</button>
     </div>
 
-    <!-- Степ 3: Хоол сонгох (Дүрслэлтэй) -->
+    <!-- Степ 3 -->
     <div id="step3" class="card hidden">
         <h2>Ямар хоол идмээр байна? ✨</h2>
-        
         <div class="food-grid">
             <div class="food-item" onclick="selectFood(this, 'Солонгос хоол 🇰🇷')">
                 <span class="food-emoji">🍗🇰🇷</span>
@@ -190,11 +188,10 @@
                 <span class="food-name">Монгол хоол</span>
             </div>
         </div>
-
-        <button class="btn-yes" onclick="checkFood()">Хадгалах</button>
+        <button class="btn-yes" id="submitBtn" onclick="checkFood()">Хадгалах & Илгээх</button>
     </div>
 
-    <!-- Степ 4: Төгсгөл -->
+    <!-- Степ 4 -->
     <div id="step4" class="card hidden">
         <div class="heart-loader">❤️</div>
         <h2>Болзоог хүлээн авсанд баярлалаа! ✨</h2>
@@ -204,7 +201,6 @@
     <script>
         let selectedFoodText = "";
 
-        // "Үгүй" товчлуурыг зугтаалгах логик
         function moveButton() {
             const noBtn = document.getElementById('noBtn');
             const x = Math.random() * (window.innerWidth - 150) - (window.innerWidth / 2 - 100);
@@ -212,56 +208,84 @@
             noBtn.style.transform = `translate(${x}px, ${y}px)`;
         }
 
-        // Хоол сонгох функц
         function selectFood(element, foodName) {
-            // Өмнө нь сонгогдсон байсан хоолыг цуцлах
             const items = document.querySelectorAll('.food-item');
             items.forEach(item => item.classList.remove('selected'));
-            
-            // Шинээр сонгосныг идэвхжүүлэх
             element.classList.add('selected');
             selectedFoodText = foodName;
         }
 
-        // Хоол сонгосон эсэхийг шалгах
-        function checkFood() {
-            if (!selectedFoodText) {
-                alert('Идэх хоолоо сонгоорой хайр аа! 😋');
-            } else {
-                nextStep(4);
-            }
-        }
-
-        // Цаг сонгосон эсэхийг шалгах
         function checkDate() {
-            const dateVal = document.getElementById('dateTimeInput').value;
-            if (!dateVal) {
+            if (!document.getElementById('dateTimeInput').value) {
                 alert('Өдөр, цагаа сонгоорой хайрт минь! 😉');
             } else {
                 nextStep(3);
             }
         }
 
-        // Алхам шилжих логик
+        function checkFood() {
+            if (!selectedFoodText) {
+                alert('Идэх хоолоо сонгоорой хайр аа! 😋');
+            } else {
+                sendDataToEmail(); // Сонголт дуусмагц майл илгээнэ
+            }
+        }
+
         function nextStep(step) {
             document.getElementById('step1').classList.add('hidden');
             document.getElementById('step2').classList.add('hidden');
             document.getElementById('step3').classList.add('hidden');
             document.getElementById('step4').classList.add('hidden');
-
             document.getElementById('step' + step).classList.remove('hidden');
+        }
 
-            if (step === 4) {
-                const dateTime = new Date(document.getElementById('dateTimeInput').value);
-                const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-                const formattedDate = dateTime.toLocaleDateString('mn-MN', options);
+        // Мэдээллийг майл руу илгээх функц
+        function sendDataToEmail() {
+            const dateVal = document.getElementById('dateTimeInput').value;
+            const dateTime = new Date(dateVal);
+            const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const formattedDate = dateTime.toLocaleDateString('mn-MN', options);
 
-                document.getElementById('summaryText').innerHTML = `
-                    <strong>Хэзээ:</strong> ${formattedDate}<br>
-                    <strong>Юу идэх:</strong> ${selectedFoodText}<br><br>
-                    Тэгээд уулзацгаая, зөндөө их хүлээж байя! 🥰
-                `;
-            }
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerText = "Уншиж байна...";
+            submitBtn.disabled = true;
+
+            // Бэлдсэн өгөгдөл
+            const formData = {
+                "Болзох өдөр цаг": formattedDate,
+                "Идэх хоол": selectedFoodText
+            };
+
+            // !!! ЭНД ӨӨРИЙН FORMSPREE ЛИНКИЙГ ОРЛУУЛЖ ТАВИАРАЙ !!!
+            const formspreeEndpoint = "https://formspree.io/f/xaqgdjak";
+
+            fetch(formspreeEndpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('summaryText').innerHTML = `
+                        <strong>Хэзээ:</strong> ${formattedDate}<br>
+                        <strong>Юу идэх:</strong> ${selectedFoodText}<br><br>
+                        Хариулт амжилттай хадгалагдлаа! Тэгээд уулзацгаая, зөндөө их хүлээж байя! 🥰
+                    `;
+                    nextStep(4);
+                } else {
+                    alert("Алдаа гарлаа. Дахин оролдоно уу.");
+                    submitBtn.innerText = "Хадгалах & Илгээх";
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert("Сүлжээний алдаа гарлаа.");
+                submitBtn.innerText = "Хадгалах & Илгээх";
+                submitBtn.disabled = false;
+            });
         }
     </script>
 </body>
